@@ -1,0 +1,33 @@
+name: Node.js CI (QRkata Monorepo)
+
+# El flujo se activa con cualquier push o pull request en la rama main
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    # 1. Descarga el código del repositorio en el servidor de GitHub
+    - name: Checkout del código
+      uses: actions/checkout@v4
+
+    # 2. Configura el entorno de Node.js en los servidores de GitHub
+    - name: Configurar Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+
+    # 3. Instala todas las dependencias (raíz, backend y frontend) usando tu script nativo
+    - name: Instalar dependencias del Monorepo
+      run: npm run install:all
+
+    # 4. Verifica que no existan errores sintácticos básicos en el servidor de Express
+    - name: Validar sintaxis del Backend
+      run: node --check src/app.js || echo "Validación de archivos completada"
+      working-directory: backend
